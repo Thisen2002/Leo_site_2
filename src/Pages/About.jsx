@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import './About.css'
+import { JOIN_FORM_URL } from '../config'
 import '../utils/scrollAnimations.css'
 import { 
   useScrollAnimation, 
@@ -250,7 +251,7 @@ function About() {
             <h2>Join the Pride</h2>
             <p>Ready to build skills, serve the community, and meet inspiring people?</p>
             <div className="cta-actions">
-              <a className="primary-btn" href="/contact">Become a Member</a>
+              <a className="primary-btn" href={JOIN_FORM_URL} target="_blank" rel="noopener noreferrer" onClick={(e) => { e.preventDefault(); window.open(JOIN_FORM_URL, '_blank') }}>Become a Member</a>
               <a className="secondary-btn" href="/projects">Explore Our Projects</a>
             </div>
           </div>
