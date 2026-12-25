@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react'
 import { supabase } from '../utils/supabase'
 import './Homepage.css'
+import { JOIN_FORM_URL } from '../config'
 import '../utils/scrollAnimations.css'
 import { 
   useScrollAnimation, 
@@ -92,7 +93,7 @@ function Homepage() {
           </p>
           <button 
             className={`cta-button ${getAnimationClass('scaleIn', heroVisible)} animate-delay-1000`}
-            onClick={() => window.open('https://forms.gle/VZokFgZajSyLVbyd8', '_blank')}
+            onClick={() => window.open(JOIN_FORM_URL, '_blank')}
           >
             Join Our Mission
           </button>
@@ -202,7 +203,9 @@ function Homepage() {
             Join us in our mission to serve the community and develop leadership skills
           </p>
           <div className="cta-buttons">
-            <button className={`primary-button button-animation ${ctaVisible ? 'animate-visible' : 'animate-hidden'} animate-delay-400`}>
+            <button className={`primary-button button-animation ${ctaVisible ? 'animate-visible' : 'animate-hidden'} animate-delay-400`}
+              onClick={() => window.open(JOIN_FORM_URL, '_blank')}
+            >
               Become a Member
             </button>
             <button className={`secondary-button button-animation ${ctaVisible ? 'animate-visible' : 'animate-hidden'} animate-delay-600`}>
