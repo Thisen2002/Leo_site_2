@@ -2,10 +2,16 @@ import React, { useState, useEffect } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import './Navbar.css';
 
+// "For Members" sub menu. To add or change an item, edit only this list.
+const MEMBER_LINKS = [
+  { label: 'PR Access', url: 'https://leosofuop.github.io/Share/User/Submit.html' },
+]
+
 function Navbar() {
   const [isMenuOpen, setIsMenuOpen] = useState(false)
   const [isScrolled, setIsScrolled] = useState(false)
   const [isTeamDropdownOpen, setIsTeamDropdownOpen] = useState(false)
+  const [isMembersOpen, setIsMembersOpen] = useState(false)
   const location = useLocation()
 
   // Handle scroll effect
@@ -91,6 +97,34 @@ function Navbar() {
           
           <Link to="/gallery" className={`nav-link ${isActive('/gallery') ? 'active' : ''}`} onClick={closeMenu}>Gallery</Link>
           <Link to="/contact" className={`nav-link ${isActive('/contact') ? 'active' : ''}`} onClick={closeMenu}>Contact</Link>
+          {/* For Members Dropdown */}
+          <div className="nav-dropdown" onMouseLeave={() => setIsMembersOpen(false)}>
+            <button
+              className="nav-link dropdown-toggle"
+              onClick={() => setIsMembersOpen(!isMembersOpen)}
+              aria-expanded={isMembersOpen}
+            >
+              For Members
+              <span className="dropdown-arrow">▼</span>
+            </button>
+            {isMembersOpen && (
+              <div className="dropdown-menu">
+                {MEMBER_LINKS.map((item) => (
+                  <a
+                    key={item.label}
+                    href={item.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="dropdown-item"
+                    onClick={() => { setIsMenuOpen(false); setIsMembersOpen(false); }}
+                  >
+                    {item.label}
+                  </a>
+                ))}
+              </div>
+            )}
+          </div>
+
           <button className="nav-cta-button" onClick={() => window.open('https://forms.gle/VZokFgZajSyLVbyd8', '_blank')}>
   Join Us
 </button>
