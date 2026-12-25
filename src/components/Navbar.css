@@ -250,6 +250,9 @@
     box-shadow: 0 10px 27px rgba(0,0,0,0.05);
     padding: 20px 0;
     gap: 0;
+    max-height: calc(100vh - 70px);
+    max-height: calc(100dvh - 70px);
+    overflow-y: auto;
   }
 
   .nav-menu.active {
@@ -276,6 +279,7 @@
   }
 
   .nav-cta-button {
+    flex-shrink: 0;
     margin: 15px 0;
     width: 90%;
     max-width: 200px;
