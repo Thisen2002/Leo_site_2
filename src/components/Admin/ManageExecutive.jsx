@@ -24,6 +24,8 @@ function ManageExecutive() {
   const [uploading, setUploading] = useState(false)
   
   const [filterTerm, setFilterTerm] = useState('All')
+  const [selectedIds, setSelectedIds] = useState([])
+  const [moving, setMoving] = useState(false)
 
   useEffect(() => {
     fetchMembers()
@@ -178,11 +180,14 @@ function ManageExecutive() {
     }
   }
 
-  const handleMoveToDirectors = async (member) => {
-    const avenue = window.prompt(`Avenue for ${member.name}:`)
-    if (!avenue || !avenue.trim()) return
+  // e.g. "Director - Environment" or "Environment Director" -> "Environment"
+  const avenueFromPosition = (position = '') =>
+    position
+      .replace(/\b(co[- ]?)?directors?\b/gi, '')
+      .replace(/^[\s\-–—:,|]*(of|for)?\b|[\s\-–—:,|]+$/gi, '')
+      .trim() || position
 
-    try {
+  const moveMember = async (member, avenue) => {
       let imagePath = member.image_url
 
       // Directors use a different photo folder, so copy the photo there
@@ -217,12 +222,29 @@ function ManageExecutive() {
         .delete()
         .eq('id', member.id)
       if (deleteError) throw deleteError
+  }
 
-      fetchMembers()
-    } catch (error) {
-      console.error('Error moving member:', error)
-      alert('Failed to move member: ' + error.message)
+  const handleMoveSelected = async () => {
+    const chosen = filteredMembers.filter(m => selectedIds.includes(m.id))
+    if (chosen.length === 0) return
+
+    const preview = chosen.map(m => `${m.name} → ${avenueFromPosition(m.position)}`).join('\n')
+    if (!window.confirm(`Move ${chosen.length} to Avenue Directors?\n\n${preview}`)) return
+
+    setMoving(true)
+    const failed = []
+    for (const member of chosen) {
+      try {
+        await moveMember(member, avenueFromPosition(member.position))
+      } catch (error) {
+        console.error('Error moving member:', error)
+        failed.push(`${member.name}: ${error.message}`)
+      }
     }
+    setMoving(false)
+    setSelectedIds([])
+    fetchMembers()
+    if (failed.length) alert('Could not move:\n' + failed.join('\n'))
   }
 
   const filteredMembers = filterTerm === 'All'
@@ -254,6 +276,26 @@ function ManageExecutive() {
         {loading ? (
           <div style={{ padding: '2rem', textAlign: 'center', color: '#94a3b8' }}>Loading members...</div>
         ) : (
+          <>
+<div style={{ display: 'flex', gap: '12px', alignItems: 'center', flexWrap: 'wrap', padding: '12px' }}>
+            <label>
+              <input
+                type="checkbox"
+                checked={filteredMembers.length > 0 && filteredMembers.every(m => selectedIds.includes(m.id))}
+                onChange={(e) => setSelectedIds(e.target.checked ? filteredMembers.map(m => m.id) : [])}
+              />{' '}
+              Select all
+            </label>
+            <button
+              type="button"
+              className="action-btn edit-btn"
+              style={{ width: 'auto', padding: '8px 12px' }}
+              disabled={moving || !filteredMembers.some(m => selectedIds.includes(m.id))}
+              onClick={handleMoveSelected}
+            >
+              {moving ? 'Moving...' : 'Move to Avenue Directors'}
+            </button>
+          </div>
           <table className="admin-table">
             <thead>
               <tr>
@@ -268,6 +310,12 @@ function ManageExecutive() {
               {filteredMembers.map((member) => (
                 <tr key={member.id}>
                   <td>
+                    <input
+                      type="checkbox"
+                      aria-label={`Select ${member.name}`}
+                      checked={selectedIds.includes(member.id)}
+                      onChange={(e) => setSelectedIds(ids => e.target.checked ? [...ids, member.id] : ids.filter(id => id !== member.id))}
+                    />
                     <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
                       <div style={{ 
                         width: '40px', height: '40px', borderRadius: '50%', overflow: 'hidden',
@@ -299,9 +347,6 @@ function ManageExecutive() {
                       <button className="action-btn edit-btn" onClick={() => handleOpenModal(member)}>
                         <Edit2 size={16} />
                       </button>
-                      <button type="button" className="action-btn edit-btn" title="Move to Avenue Directors" onClick={() => handleMoveToDirectors(member)}>
-                        Move
-                      </button>
                       <button className="action-btn delete-btn" onClick={() => handleDelete(member.id, member.image_url)}>
                         <Trash2 size={16} />
                       </button>
@@ -311,6 +356,7 @@ function ManageExecutive() {
               ))}
             </tbody>
           </table>
+</>
         )}
       </div>
 
