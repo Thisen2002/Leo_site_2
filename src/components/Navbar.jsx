@@ -1,11 +1,7 @@
 import React, { useState, useEffect } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import './Navbar.css';
-
-// "For Members" sub menu. To add or change an item, edit only this list.
-const MEMBER_LINKS = [
-  { label: 'PR Access', url: 'https://leosofuop.github.io/Share/User/Submit.html' },
-]
+import { JOIN_FORM_URL, MEMBER_LINKS } from '../config'
 
 function Navbar() {
   const [isMenuOpen, setIsMenuOpen] = useState(false)
@@ -125,7 +121,7 @@ function Navbar() {
             )}
           </div>
 
-          <button className="nav-cta-button" onClick={() => window.open('https://forms.gle/VZokFgZajSyLVbyd8', '_blank')}>
+          <button className="nav-cta-button" onClick={() => window.open(JOIN_FORM_URL, '_blank')}>
   Join Us
 </button>
         </div>
