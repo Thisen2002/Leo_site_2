@@ -208,7 +208,10 @@ function Homepage() {
             >
               Become a Member
             </button>
-            <button className={`secondary-button button-animation ${ctaVisible ? 'animate-visible' : 'animate-hidden'} animate-delay-600`}>
+            <button
+              className={`secondary-button button-animation ${ctaVisible ? 'animate-visible' : 'animate-hidden'} animate-delay-600`}
+              onClick={() => window.location.assign('/contact')}
+            >
               Contact Us
             </button>
           </div>
