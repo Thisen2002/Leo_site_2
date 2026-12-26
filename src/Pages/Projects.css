@@ -399,3 +399,38 @@
     font-size: 0.75rem;
   }
 }
+
+/* Media Files button on the project photo */
+.project-image {
+  position: relative;
+}
+
+.media-files-btn {
+  position: absolute;
+  left: 50%;
+  bottom: 14px;
+  z-index: 3;
+  padding: 10px 20px;
+  border-radius: 50px;
+  background: #1e3c72;
+  color: #fff;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  transform: translateX(-50%);
+  transition: opacity 0.25s, transform 0.25s;
+}
+
+/* With a mouse, the button pops up on hover */
+@media (hover: hover) {
+  .media-files-btn {
+    opacity: 0;
+    transform: translate(-50%, 15px);
+  }
+
+  .project-card:hover .media-files-btn,
+  .media-files-btn:focus-visible {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
