@@ -39,15 +39,15 @@ function Contact() {
   const contactInfo = [
     {
       title: 'Email',
-      details: 'contact@leosocietyuop.org',
+      details: 'leosofuop@gmail.com ',
     },
     {
       title: 'Phone',
-      details: '+94 81 238 9999',
+      details: '+94 71 194 9071',
     },
     {
       title: 'Address',
-      details: 'University of Peradeniya',
+      details: 'Leo club Of University of Peradeniya, University of Peradeniya, Peradeniya',
     }
   ]
 
