@@ -58,7 +58,7 @@ function Contact() {
     },
     {
       title: 'Address',
-      details: 'Leo club Of University of Peradeniya, University of Peradeniya, Peradeniya',
+      details: 'Leo club Of University of Peradeniya,/n University of Peradeniya, Peradeniya',
     }
   ]
 
