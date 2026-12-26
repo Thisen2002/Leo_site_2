@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react'
 import { supabase } from '../../utils/supabase'
+import { getProjectId, albumPrefix } from '../../utils/albums'
 import { Plus, Trash2, X, UploadCloud } from 'lucide-react'
 import imageCompression from 'browser-image-compression'
 
@@ -10,13 +11,49 @@ function ManageGallery() {
   const [selectedFiles, setSelectedFiles] = useState([])
   const [uploading, setUploading] = useState(false)
   const [uploadProgress, setUploadProgress] = useState(0)
+  const [projects, setProjects] = useState([])
+  const [uploadProject, setUploadProject] = useState('')
+  const [movingId, setMovingId] = useState(null)
+
+  useEffect(() => {
+    supabase.from('projects').select('id, title').order('id', { ascending: false })
+      .then(({ data }) => setProjects(data || []))
+  }, [])
+
+  // Put an existing photo into a project album: save a renamed copy, then remove the old one
+  const changeProject = async (img, projectId) => {
+    setMovingId(img.id)
+    try {
+      const bucket = supabase.storage.from('gallery-images')
+      const { data: file, error: downloadError } = await bucket.download(img.image_url)
+      if (downloadError) throw downloadError
+
+      const newPath = albumPrefix(projectId) + img.image_url.replace(/^project-.+?__/, '')
+      const { error: uploadError } = await bucket.upload(newPath, file)
+      if (uploadError) throw uploadError
+
+      const { error: insertError } = await supabase
+        .from('gallery')
+        .insert([{ image_url: newPath, created_at: img.created_at }])
+      if (insertError) throw insertError
+
+      const { error: deleteError } = await supabase.from('gallery').delete().eq('id', img.id)
+      if (deleteError) throw deleteError
+      await bucket.remove([img.image_url])
+    } catch (error) {
+      console.error('Error changing project:', error)
+      alert('Failed to change project: ' + error.message)
+    }
+    await fetchGallery()
+    setMovingId(null)
+  }
 
   useEffect(() => {
     fetchGallery()
   }, [])
 
   const fetchGallery = async () => {
-    setLoading(true)
+    if (images.length === 0) setLoading(true)
     const { data, error } = await supabase
       .from('gallery')
       .select('*')
@@ -58,7 +95,7 @@ function ManageGallery() {
       const compressedFile = await imageCompression(file, options)
       
       const fileExt = compressedFile.name.split('.').pop() || 'jpg'
-      const fileName = `${Date.now()}-${Math.random().toString(36).substring(7)}.${fileExt}`
+      const fileName = `${albumPrefix(uploadProject)}${Date.now()}-${Math.random().toString(36).substring(7)}.${fileExt}`
       const filePath = `${fileName}`
 
       const { data, error } = await supabase.storage
@@ -166,6 +203,16 @@ function ManageGallery() {
                 alt="Gallery" 
                 style={{ width: '100%', height: '100%', objectFit: 'cover' }}
               />
+              <select
+                aria-label="Project album"
+                value={getProjectId(img.image_url)}
+                disabled={movingId !== null}
+                onChange={(e) => changeProject(img, e.target.value)}
+                style={{ position: 'absolute', bottom: 0, left: 0, width: '100%', padding: '6px', background: '#fff', color: '#1e3c72' }}
+              >
+                <option value="">No project</option>
+                {projects.map(p => <option key={p.id} value={p.id}>{p.title}</option>)}
+              </select>
               <button 
                 onClick={() => handleDelete(img.id, img.image_url)}
                 style={{
@@ -204,6 +251,13 @@ function ManageGallery() {
             
             <form onSubmit={handleSubmit} className="modal-form">
               <div className="modal-body">
+                <div className="form-group">
+                  <label>Project album (optional)</label>
+                  <select value={uploadProject} onChange={(e) => setUploadProject(e.target.value)} style={{ width: '100%', padding: '10px', background: '#fff', color: '#1e3c72' }}>
+                    <option value="">No project</option>
+                    {projects.map(p => <option key={p.id} value={p.id}>{p.title}</option>)}
+                  </select>
+                </div>
                 <div className="form-group" style={{ 
                   border: '2px dashed rgba(255,255,255,0.2)', 
                   padding: '3rem 2rem', 
