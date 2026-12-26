@@ -374,3 +374,25 @@
     right: 0.5rem;
   }
 }
+
+.album-filters {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 2rem;
+}
+
+.album-filters button {
+  padding: 10px 20px;
+  border-radius: 50px;
+  border: 1px solid #1e3c72;
+  background: #fff;
+  color: #1e3c72;
+  cursor: pointer;
+}
+
+.album-filters button.active {
+  background: #1e3c72;
+  color: #fff;
+}
