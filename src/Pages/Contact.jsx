@@ -162,14 +162,23 @@ function Contact() {
               <div className="social-media-section">
                 <h3>Follow Us</h3>
                 <div className="social-links">
-                  <a href="https://facebook.com/leosocietyuop" target="_blank" rel="noopener noreferrer">
+                  <a href="https://www.facebook.com/share/1GZbayJKNw/" target="_blank" rel="noopener noreferrer">
                     Facebook
                   </a>
-                  <a href="https://instagram.com/leosocietyuop" target="_blank" rel="noopener noreferrer">
+                  <a href="https://www.instagram.com/leosofuop?stkn=a2QxOW5ka3Zzc242" target="_blank" rel="noopener noreferrer">
                     Instagram
                   </a>
-                  <a href="https://linkedin.com/company/leosocietyuop" target="_blank" rel="noopener noreferrer">
+                  <a href="https://www.linkedin.com/in/leo-club-of-university-of-peradeniya?utm_source=share_via&utm_content=profile&utm_medium=member_android" target="_blank" rel="noopener noreferrer">
                     LinkedIn
+                  </a>
+                  <a href="https://whatsapp.com/channel/0029Vau6MsdKAwEinMiNIO0p" target="_blank" rel="noopener noreferrer">
+                    Whatsapp
+                  </a>
+                  <a href="https://youtube.com/@leosofuop?si=H6zg77idX3GXB7ca" target="_blank" rel="noopener noreferrer">
+                    Youtube
+                  </a>
+                  <a href="https://vm.tiktok.com/ZS9m8yJ3D3hLT-rsFZG/" target="_blank" rel="noopener noreferrer">
+                    Tiktok
                   </a>
                 </div>
               </div>
