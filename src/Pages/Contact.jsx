@@ -29,17 +29,28 @@ function Contact() {
     }))
   }
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault()
-    console.log('Form submitted:', formData)
-    alert('Thank you for your message! We will get back to you soon.')
-    setFormData({ name: '', email: '', subject: '', message: '' })
+    try {
+      const res = await fetch('https://formsubmit.co/ajax/leosofuop@gmail.com', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify(formData)
+      })
+      const result = await res.json()
+      if (String(result.success) !== 'true') throw new Error(result.message)
+      alert('Thank you for your message! We will get back to you soon.')
+      setFormData({ name: '', email: '', subject: '', message: '' })
+    } catch (error) {
+      console.error(error)
+      alert('Sorry, your message was not sent. Please try again.')
+    }
   }
 
   const contactInfo = [
     {
       title: 'Email',
-      details: 'leosofuop@gmail.com ',
+      details: 'leosofuop@gmail.com',
     },
     {
       title: 'Phone',
