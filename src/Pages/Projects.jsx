@@ -1,5 +1,7 @@
 import React, { useState, useEffect } from 'react'
 import './Projects.css'
+import { Link } from 'react-router-dom'
+import { getProjectId } from '../utils/albums'
 import '../utils/scrollAnimations.css'
 import { supabase } from '../utils/supabase'
 import { 
@@ -15,6 +17,15 @@ function Projects() {
   const [statusFilter, setStatusFilter] = useState('All')
   const [termFilter, setTermFilter] = useState('26/27') // Default to newest term
   
+  const [albumIds, setAlbumIds] = useState(new Set())
+
+  // Which projects have photos in the gallery
+  useEffect(() => {
+    supabase.from('gallery').select('image_url').then(({ data }) => {
+      setAlbumIds(new Set((data || []).map(p => getProjectId(p.image_url)).filter(Boolean)))
+    })
+  }, [])
+
   useEffect(() => {
     const fetchProjects = async () => {
       setLoading(true)
@@ -162,6 +173,11 @@ function Projects() {
                           <div className={`status-badge ${getStatusBadgeClass(project.status)}`}>
                             {project.status}
                           </div>
+                          {albumIds.has(String(project.id)) && (
+                            <Link to={`/gallery?project=${project.id}`} className="media-files-btn">
+                              📷 Media Files
+                            </Link>
+                          )}
                         </div>
                         <div className="project-content">
                           <span className="project-category">{project.category}</span>
