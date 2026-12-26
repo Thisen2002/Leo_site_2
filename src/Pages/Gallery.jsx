@@ -1,4 +1,6 @@
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
+import { getProjectId } from '../utils/albums'
 import './Gallery.css'
 import '../utils/scrollAnimations.css'
 import { supabase } from '../utils/supabase'
@@ -13,6 +15,21 @@ function Gallery() {
   const [images, setImages] = useState([])
   const [loading, setLoading] = useState(true)
   const [selectedImage, setSelectedImage] = useState(null)
+  const [projects, setProjects] = useState([])
+  const [searchParams, setSearchParams] = useSearchParams()
+  const activeProject = searchParams.get('project') || ''
+  const usedFilter = useRef(false)
+  if (activeProject) usedFilter.current = true
+
+  const shownImages = activeProject
+    ? images.filter(item => getProjectId(item.image_url) === activeProject)
+    : images
+  const albums = projects.filter(p => images.some(i => getProjectId(i.image_url) === String(p.id)))
+
+  useEffect(() => {
+    supabase.from('projects').select('id, title').order('id', { ascending: false })
+      .then(({ data }) => setProjects(data || []))
+  }, [])
 
   useEffect(() => {
     const fetchGallery = async () => {
@@ -62,15 +79,15 @@ function Gallery() {
   }, [selectedImage])
 
   const nextImage = () => {
-    const currentIndex = images.findIndex(item => item.id === selectedImage.id)
-    const nextIndex = (currentIndex + 1) % images.length
-    setSelectedImage(images[nextIndex])
+    const currentIndex = shownImages.findIndex(item => item.id === selectedImage.id)
+    const nextIndex = (currentIndex + 1) % shownImages.length
+    setSelectedImage(shownImages[nextIndex])
   }
 
   const prevImage = () => {
-    const currentIndex = images.findIndex(item => item.id === selectedImage.id)
-    const prevIndex = (currentIndex - 1 + images.length) % images.length
-    setSelectedImage(images[prevIndex])
+    const currentIndex = shownImages.findIndex(item => item.id === selectedImage.id)
+    const prevIndex = (currentIndex - 1 + shownImages.length) % shownImages.length
+    setSelectedImage(shownImages[prevIndex])
   }
 
   return (
@@ -89,16 +106,32 @@ function Gallery() {
       <main>
         <section className="gallery-content">
           <div className="container">
+            {albums.length > 0 && (
+              <div className="album-filters">
+                <button className={!activeProject ? 'active' : ''} onClick={() => setSearchParams({})}>
+                  All Photos
+                </button>
+                {albums.map(p => (
+                  <button
+                    key={p.id}
+                    className={activeProject === String(p.id) ? 'active' : ''}
+                    onClick={() => setSearchParams({ project: p.id })}
+                  >
+                    {p.title}
+                  </button>
+                ))}
+              </div>
+            )}
             {loading ? (
               <div style={{ textAlign: 'center', padding: '4rem', color: '#94a3b8' }}>
                 Loading gallery...
               </div>
             ) : (
               <div className="gallery-grid" ref={galleryRef}>
-                {images.map((item, index) => (
+                {shownImages.map((item, index) => (
                   <button 
                     key={item.id}
-                    className={`gallery-item gallery-item-animation ${galleryVisible.has(index) ? 'animate-visible' : 'animate-hidden'}`}
+                    className={`gallery-item gallery-item-animation ${usedFilter.current || galleryVisible.has(index) ? 'animate-visible' : 'animate-hidden'}`}
                     onClick={() => openLightbox(item)}
                     aria-label="View image"
                   >
